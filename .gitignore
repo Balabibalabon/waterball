@@ -10,3 +10,5 @@ __pycache__/
 
 # 本機的讀書會資料
 bookclub.json
+
+.env
