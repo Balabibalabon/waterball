@@ -1,0 +1,7 @@
+skill-form-sop
+skill-form-rule
+skill-derive-rule
+skill-form-template
+skill-derive-template
+skill-form-script
+skill-derive-script
