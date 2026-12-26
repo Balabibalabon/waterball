@@ -11,7 +11,7 @@ description: 當 SOP 的某一步每次產出的格式都不一樣、需要固�
 - 1-3. READ 使用者的回覆，收到前停在這一步：同意就到 2-1；要調整就回到 1-1；不做了就結束；沒有明確同意就回答問題，繼續停在這一步
 
 ### Phase 2: 寫出樣板並接回那一步
-- 2-1. DELEGATE 把樣板要放的內容交給 `skill-form-template`，寫成目標 skill 的範例和骨架
+- 2-1. DELEGATE 呼叫 `/skill-form-template` 這支 skill，把樣板要放的內容寫成目標 skill 的範例和骨架
 - 2-2. WRITE 依 `rules/write-back.md` 改寫目標 skill 的那一步
-- 2-3. DELEGATE 搬進樣板的格式原本寫在規則檔裡，就交給 `skill-form-rule` 從規則檔刪掉；原本不在規則檔就直接到 2-4
+- 2-3. DELEGATE 搬進樣板的格式原本寫在規則檔裡，就呼叫 `/skill-form-rule` 這支 skill，從規則檔刪掉；原本不在規則檔就直接到 2-4
 - 2-4. READ 重新打開目標 skill 的 SKILL.md、範例、骨架和改過的規則檔全文，逐條檢查並列出每條規則的結果：樣板漏了內容或放錯東西就回到 2-1，步驟改得不符合就回到 2-2，規則檔還留著格式就回到 2-3，全部符合就結束
