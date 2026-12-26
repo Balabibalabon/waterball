@@ -9,7 +9,7 @@
 ### Phase 1: 寫出會議記錄
 - 1-1. READ 使用者給的逐字稿，取出每個人說的話
 - 1-2. THINK 依 `rules/action-item.md` 挑出已經決定要做的事
-- 1-3. WRITE 照 `templates/meeting-notes.md` 的骨架填寫，參考 `templates/meeting-notes.example.md`，輸出會議記錄給使用者
+- 1-3. WRITE 寫出會議記錄給使用者
 
 ## 每一步要加什麼
 
@@ -17,7 +17,13 @@
 |---|---|---|
 | 1-1 | 不加 | 只有一種做法 |
 | 1-2 | `rules/action-item.md` | 什麼算「已經決定」，每個人想的不一樣 |
-| 1-3 | `templates/meeting-notes.md` | 每次的版面都要一樣 |
+| 1-3 | 不加 | 和根因無關，列在下面的建議 |
+
+## 其他步驟的建議
+
+以下和根因無關，這次不會做；想加哪一項請告訴我。
+
+- 1-3 可以加樣板 `templates/meeting-notes.md`：少了它，每次的版面都不一樣
 
 ## 要拿掉的舊內容
 
