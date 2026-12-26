@@ -21,7 +21,7 @@
 - 系統化設計框架的六個原則和 toolkit 的 11 個工具（只在圖片和 toolkit 中）。
 - 創新框架的發表或最後更新日期。
 
-`phase-playbook.md` 中標【實務】的內容是用來填補這些空白的一般實務建議，並非出自上述來源。
+`rules/stage.md` 和 `rules/plan-review.md` 的問題、方法和檢查項目是用來填補這些空白的一般實務建議，並非出自上述來源。
 
 ## 授權與標註
 S1–S4 的內容由 Design Council 以 CC BY 4.0 授權（https://creativecommons.org/licenses/by/4.0/）。轉載或改作時需標註，例如：
