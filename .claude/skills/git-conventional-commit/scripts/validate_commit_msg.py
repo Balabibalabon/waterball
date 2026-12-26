@@ -1,11 +1,13 @@
-#!/usr/bin/env python3
-"""依 Conventional Commits 1.0.0 規範本身（不含 commitlint/Angular 慣例）檢查 commit message。
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
+"""依 Conventional Commits 1.0.0 規範本身檢查一則 commit message 的格式，不檢查 commitlint 或 Angular 的慣例。
 
-用法：
-    python3 validate_commit_msg.py <訊息檔>
-    echo "feat: add x" | python3 validate_commit_msg.py -
-
-結束碼：0 = 沒有 ERROR；1 = 有 ERROR；2 = 用法錯誤。
+執行：uv run validate_commit_msg.py 訊息檔
+輸入：一個文字檔的路徑，內容是完整的 commit message；寫 - 就改讀標準輸入
+輸出：每行一個結果，ERROR 是不符合規範，WARN 是可能有問題，INFO 是 type、scope 和影響的版本；最後一行是結論
+結束代碼：沒有 ERROR 是 0，其他情況都不是 0
 規則編號對應 https://www.conventionalcommits.org/en/v1.0.0/#specification
 """
 import re
@@ -149,8 +151,11 @@ def main(argv):
     if argv[1] == "-":
         message = sys.stdin.read()
     else:
-        with open(argv[1], encoding="utf-8") as f:
-            message = f.read()
+        try:
+            with open(argv[1], encoding="utf-8") as f:
+                message = f.read()
+        except OSError as e:
+            sys.exit(f"讀不到 {argv[1]}（{e.strerror}），請確認路徑是不是訊息檔")
     errors, warnings, info = validate(message)
     for e in errors:
         print(f"ERROR: {e}")

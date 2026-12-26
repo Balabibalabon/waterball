@@ -1,129 +1,32 @@
 ---
 name: git-conventional-commit
-description: 依照 Conventional Commits 1.0.0 規範，讀取 staged 變更後撰寫 commit message，請使用者確認後直接執行 git commit。只要使用者要 commit、寫或改 commit message、整理/拆分 commit、問某個改動該用 feat 還是 fix、標示 breaking change、或檢查 commit 訊息格式，就使用此 skill，即使沒有明說「conventional commit」也一樣（例如「幫我 commit」「commit 一下」「這個訊息怎麼寫」「write a commit message」）。
+description: 當要 commit、寫或改 commit message、拆分 commit、不確定該用哪個 type、要標示 breaking change，或檢查訊息格式時使用，沒有提到 Conventional Commits 也適用。負責判斷 type、scope 和 breaking change，寫出符合 Conventional Commits 1.0.0 的訊息並完成 commit。不負責分支策略和合併方式，那交給 trunk-based-development。
 ---
 
-# Git Conventional Commit
+## SOP
 
-這個 skill 會把 staged 的變更寫成符合 [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) 規範的 commit message，請使用者確認，確認後直接執行 commit。
+### Phase 1: 看懂這次的變更
+- 1-1. THINK 依使用者的要求判斷要做什麼：要 commit、寫訊息、拆 commit 或改舊訊息就到 1-2；只問寫法或檢查一則訊息就到 4-1
+- 1-2. READ 最近 15 筆 commit 和專案的 commit 設定（commitlint、`.czrc`、`CONTRIBUTING.md`），找出慣用的語言、type、scope 和要遵守的設定
+- 1-3. READ staged 的變更，改舊訊息時改讀那個 commit，弄清楚改了什麼、為什麼改：有內容就到 2-1；沒有 staged 的變更就到 1-4
+- 1-4. WRITE 列出還沒 staged 的檔案，詢問使用者要放進哪些
+- 1-5. READ 使用者的回覆，收到前停在這一步：指定了檔案就到 1-6；不做了就結束；沒有明確指定就回答問題，繼續停在這一步
+- 1-6. DELEGATE 執行 `git add`，只加入使用者指定的檔案，回到 1-3
 
-照規範寫的訊息可以讓工具自動判斷版本號（SemVer）、產生 CHANGELOG，也讓讀歷史的人一眼看出每個 commit 的性質。所以 type 選錯，代價不只是格式不好看：`feat` 寫成 `fix` 會讓版本號跳錯一級，漏標 breaking change 則會讓使用者在 minor 升級時壞掉。
+### Phase 2: 決定怎麼分 commit
+- 2-1. THINK 依 `rules/split-commit.md` 判斷要不要拆：不用拆就到 3-1；要拆就到 2-2
+- 2-2. WRITE 列出每一組的檔案和預計的標題，詢問使用者能不能這樣分
+- 2-3. READ 使用者的回覆，收到前停在這一步：同意分組就到 2-4；要調整就回到 2-1；不拆就到 3-1；不做了就結束；沒有明確同意就回答問題，繼續停在這一步
+- 2-4. DELEGATE 執行 `git reset` 和 `git add`，只把下一組放進 staged
 
-## 規則的範圍：只強制規範本身
+### Phase 3: 寫訊息，取得同意後 commit
+- 3-1. THINK 依 `rules/type-and-scope.md` 決定 type、scope 和是不是 breaking change；revert、squash merge 和改舊訊息時，同時依 `rules/special-commits.md`
+- 3-2. WRITE 依 `rules/commit-message.md` 把完整訊息寫進暫存的訊息檔，署名也在這時放進去
+- 3-3. DELEGATE 直接執行 `uv run <skill 目錄>/scripts/validate_commit_msg.py 訊息檔`：有 ERROR 就回到 3-2；沒有就到 3-4
+- 3-4. WRITE 照 `templates/commit-confirmation.md` 的骨架填寫，參考 `templates/commit-confirmation.example.md`，貼出訊息檔全文，詢問使用者能不能 commit
+- 3-5. READ 使用者的回覆，收到前停在這一步，依 `rules/commit-approval.md` 判斷：同意就到 3-6；要改訊息就回到 3-1；不做了就結束；沒有明確同意就回答問題，繼續停在這一步
+- 3-6. DELEGATE 執行 `git commit -F 訊息檔`，訊息檔在使用者同意後不再修改；改舊訊息時的指令依 `rules/special-commits.md`
+- 3-7. WRITE 告訴使用者 commit 的結果：失敗就附上錯誤並結束，不用 `--no-verify` 繞過；成功但還有下一組就回到 2-4；全部完成就結束
 
-這個 skill **只強制 Conventional Commits 規範本身的規則**（詳見 `references/spec.md` 的 16 條），不額外強加社群慣例。例如：
-
-- 會強制：`type: ` 的冒號加空格、breaking change 的標示方式、body/footer 前的空行、footer token 的格式。
-- 不強制：type 必須小寫、描述必須用祈使句、結尾不能有句點、每行最多 100 字元。這些來自 Angular 和 commitlint 的慣例，規範並沒有要求。
-
-例外：如果 repo 裡已經有明確的設定（`commitlint.config.*`、`.commitlintrc*`、`package.json` 的 `commitlint` 欄位、`.czrc`、`CONTRIBUTING.md` 的 commit 章節），就一併遵守，因為那是專案團隊自己的決定，CI 也可能據此擋下不合格的 commit。
-
-為了一致性，沒有其他依據時，type 用小寫（`feat`、`fix`），跟歷史中大多數 commit 的寫法一致。
-
-## 流程
-
-### 1. 了解專案慣例
-
-```bash
-git status --short
-git log --oneline -15
-ls -a | grep -iE 'commitlint|czrc|contributing' ; grep -n '"commitlint"' package.json 2>/dev/null
-```
-
-從 `git log` 判斷三件事：
-
-- **語言**：description 和 body 用專案歷史的主要語言撰寫。歷史多為中文就寫中文，多為英文就寫英文。沒有歷史可參考時，用使用者跟你對話的語言。type、scope、`BREAKING CHANGE`、footer token 是給工具解析的關鍵字，不翻譯。
-- **scope 慣例**：專案有沒有用 scope、常用哪些名稱。沿用既有名稱，不要自創新的同義詞（已經有 `auth` 就別寫成 `login`）。
-- **type 慣例**：專案除了 `feat`、`fix` 之外還用了哪些 type。
-
-### 2. 讀取變更
-
-```bash
-git diff --staged --stat
-git diff --staged
-```
-
-- **沒有 staged 的東西**：不要自作主張 `git add -A`，以免把不相關或敏感的檔案（例如 `.env`）一起 commit。先列出 `git status` 的未 staged 檔案，問使用者要納入哪些。
-- **diff 太大**：先看 `--stat`，再挑關鍵檔案細讀，確實理解改了什麼再下筆。
-
-### 3. 判斷要不要拆 commit
-
-規範 FAQ 的建議：一個 commit 同時符合多個 type 時，盡量拆成多個 commit。例如同一次 staged 裡既修了 bug、又加了新功能、又改了文件，就建議拆成 `fix`、`feat`、`docs` 三個 commit。
-
-拆分前先向使用者說明打算怎麼分組。使用者同意後，用 `git reset` 和 `git add <path>`（或 `git add -p`）分批處理，每一批各走一次步驟 4–6。如果改動緊密相依、拆開後中間狀態會壞掉，就不拆，改選最主要的 type，並在 body 說明附帶的改動。
-
-### 4. 決定 type、scope、是否為 breaking change
-
-**type**：依改動的「性質」選，而不是依改了哪個檔案選。完整對照表在 `references/types.md`。
-
-| type | 何時用 | SemVer |
-|---|---|---|
-| `feat` | 新增使用者看得到的功能 | MINOR |
-| `fix` | 修正 bug | PATCH |
-| 其他（`docs`、`refactor`、`test`、`build`、`ci`、`perf`、`style`、`chore`、`revert`⋯） | 規範允許，沒有隱含的版本影響 | 無（除非是 breaking） |
-
-常見的判斷陷阱：
-
-- 改善既有功能但沒有修 bug，通常是 `feat`，不是 `fix`。
-- 重構時順手修了 bug：bug 是重點就用 `fix`。
-- 升級依賴套件：用 `build`（或專案慣用的 `chore`）。如果升級是為了修安全漏洞或 bug，用 `fix`。
-
-**scope**：選填。如果用，就用一個名詞描述改動的範圍，例如 `fix(parser):`。改動橫跨很多區塊、說不出單一範圍時，就省略 scope，不要硬湊。
-
-**breaking change**：檢查這次改動會不會讓既有使用者升級後壞掉，例如刪除或改名公開 API、改變函式簽章或回傳格式、改變設定檔格式、提高最低支援版本、改變預設行為。只要有任何一項，就一定要標示，任何 type 都可能帶有 breaking change。標示方式：
-
-- 在 type/scope 後面、冒號前面加 `!`：`feat(api)!: ...`
-- 或者加 footer：`BREAKING CHANGE: <說明>`（必須全大寫）
-- 建議兩者並用：`!` 讓人在 log 一眼看到，footer 寫清楚使用者要怎麼遷移。只用 `!` 的話，description 本身要說明破壞了什麼。
-
-### 5. 撰寫訊息
-
-```
-<type>[(scope)][!]: <description>
-
-[body：說明為什麼改、跟原本的行為有什麼不同，可以多段]
-
-[footer(s)：Token: value 或 Token #value]
-```
-
-- **description**：緊接在 `: ` 後面的一行摘要，說明這個 commit 做了什麼。寫出具體內容，不要寫「修 bug」「更新程式」這種讀了等於沒讀的句子。
-- **body**：選填，但改動的原因不明顯時應該寫。diff 已經呈現「改了什麼」，body 最有價值的是說明「為什麼改」。和 description 之間空一行。
-- **footer**：和 body 之間空一行。token 中間的空格改用 `-`（`Reviewed-by`、`Co-authored-by`），只有 `BREAKING CHANGE` 例外。常見的有 `Refs: #123`、`Closes #45`、`Reviewed-by: Name`。
-- 不要捏造 issue 編號、reviewer 或 co-author。只放使用者或專案明確提供的資訊。
-
-更多範例（包含錯誤寫法對照）在 `references/examples.md`。revert、merge、初期開發、用錯 type 等特殊情況，請看 `references/edge-cases.md`。
-
-### 6. 驗證格式
-
-把訊息寫進暫存檔，再用附帶的腳本檢查。腳本只檢查規範本身的規則：
-
-```bash
-python3 <skill 目錄>/scripts/validate_commit_msg.py <訊息檔>
-```
-
-有 `ERROR` 就修正後重新檢查。`WARN` 代表可能有問題，請判斷後再決定要不要改。
-
-### 7. 請使用者確認，然後 commit
-
-把完整訊息用程式碼區塊呈現給使用者，並附上：
-
-- 一句話說明為什麼選這個 type（以及 scope）。
-- 這次會 commit 哪些檔案。
-- 如果是 breaking change，特別點出來。
-
-使用者確認（或修改）後，直接執行 commit。用 `-F` 讀檔，多行訊息和特殊字元才能完整保留：
-
-```bash
-git commit -F <訊息檔>
-git log -1 --stat
-```
-
-如果使用者要求修改，改完後重新驗證，並再次呈現。如果 commit 被 pre-commit hook 擋下，把錯誤訊息告訴使用者，不要用 `--no-verify` 繞過。
-
-## 參考資料
-
-- `references/spec.md`：規範 16 條規則的整理、SemVer 對應、原始來源連結。需要確認某條規則的確切內容時讀這份。
-- `references/types.md`：各 type 的意義與選擇方式（規範、Angular、commitlint 對照）。
-- `references/examples.md`：正確與錯誤寫法的範例。
-- `references/edge-cases.md`：revert、merge、squash、用錯 type、初期開發、多重 type 等特殊情況。
-- `scripts/validate_commit_msg.py`：格式檢查腳本，只依規範本身的規則檢查。
+### Phase 4: 回答寫法的問題
+- 4-1. WRITE 依 `rules/type-and-scope.md` 和 `rules/commit-message.md` 回答使用者的問題並結束
