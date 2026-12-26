@@ -8,8 +8,8 @@
 
 | # | 頁面 | URL | 狀態 | 收錄在 |
 |---|---|---|---|---|
-| 1 | Introduction | https://trunkbaseddevelopment.com/ | 已讀 | SKILL.md |
-| 2 | Context | https://trunkbaseddevelopment.com/context/ | 已讀 | SKILL.md |
+| 1 | Introduction | https://trunkbaseddevelopment.com/ | 已讀 | core-concepts |
+| 2 | Context | https://trunkbaseddevelopment.com/context/ | 已讀 | core-concepts |
 | 3 | Five-minute overview | https://trunkbaseddevelopment.com/5-min-overview/ | 已讀 | daily-workflow、ai-agents |
 | 4 | Deciding factors | https://trunkbaseddevelopment.com/deciding-factors/ | 已讀 | choosing-a-style |
 | 5 | VCS features | https://trunkbaseddevelopment.com/vcs-features/ | 已讀 | scale-and-tooling |
@@ -43,7 +43,6 @@
 - **`/key/`**：整頁只有一張圖 `key.png`，文字讀取讀不到。網站分支圖中各符號、顏色的意義未收錄。
 - **`/game-changers/`**：前約 40,000 字逐字讀取，最後約 8,500 字只取得摘要，涵蓋 GVFS（2017）、partial clone／sparse checkout／Scalar（2018–2022）、Jujutsu 與 Sapling、merge queue 普及（2023）、coding agents（2024 起）。這段的引文未經逐字核對。Thierry de Pauw 段落在逐字部分中途截斷。
 - **各頁的圖**（例如 `slfb_bad_sharing.png`、`ci_types.png`、`car_segway.png`）：只收錄頁面文字對圖的描述。
-- **網站沒有規定的事**：commit message 格式；release branch 命名；一律 squash、rebase 或 merge 的策略（網站說是團隊政策）；commit 大小的數字門檻（只有「small」「separately buildable」等描述）。
 
 ## 歷史重點（`/game-changers/`，逐字讀取的部分）
 
